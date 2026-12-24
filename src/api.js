@@ -3,15 +3,36 @@
 
 const DEFAULT_BASE = process.env.WPGOLDMINE_API_BASE || 'https://wpgoldmine.io';
 
+const OFFICIAL_ORIGIN = 'https://wpgoldmine.io';
+const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
+
+// Decides whether the account key may go to this address. Other hosts have to be named in
+// an environment variable and not in an option, because options are what a script builds
+// from outside text. `fetch` drops the key itself when a redirect leaves the origin.
+export function keyDecision(url, allowedHosts = process.env.WPGOLDMINE_KEY_HOSTS || '') {
+  const { origin, protocol, host, hostname } = new URL(url);
+  if (origin === OFFICIAL_ORIGIN) return { send: true };
+  if (protocol !== 'https:' && !(protocol === 'http:' && LOCAL_HOSTS.has(hostname))) {
+    return { send: false, reason: `${host} is not using https` };
+  }
+  const allowed = allowedHosts.split(/[\s,]+/).filter(Boolean).map((h) => h.toLowerCase());
+  return allowed.includes(host)
+    ? { send: true }
+    : { send: false, reason: `${host} is not wpgoldmine.io. To allow it, set WPGOLDMINE_KEY_HOSTS=${host}` };
+}
+
 async function getJson(path, { base = DEFAULT_BASE, timeoutMs = 30_000 } = {}) {
+  const url = `${base}/api/v1${path}`;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const headers = { Accept: 'application/json' };
     if (process.env.WPGOLDMINE_API_KEY) {
-      headers.Authorization = `Bearer ${process.env.WPGOLDMINE_API_KEY}`;
+      const { send, reason } = keyDecision(url);
+      if (send) headers.Authorization = `Bearer ${process.env.WPGOLDMINE_API_KEY}`;
+      else console.error(`Warning: WPGOLDMINE_API_KEY was not sent, because ${reason}.`);
     }
-    const res = await fetch(`${base}/api/v1${path}`, {
+    const res = await fetch(url, {
       headers,
       signal: controller.signal,
     });

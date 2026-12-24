@@ -52,6 +52,16 @@ export WPGOLDMINE_API_KEY=wpg_your_token_here
 wpgoldmine search --preset abandoned-plugins --niche forms --limit 100
 ```
 
+The key is sent only to `https://wpgoldmine.io`. If you point the CLI at another host with `--base` or
+`WPGOLDMINE_API_BASE`, it leaves the key out and prints a warning. To allow a host, name it yourself, with
+its port if it has one (separate several with commas):
+
+```bash
+export WPGOLDMINE_KEY_HOSTS=staging.example.com,localhost:8000
+```
+
+Even then, the key is never sent over plain `http`, except to `localhost`, `127.0.0.1` or `[::1]`.
+
 ## Examples
 
 ```bash
@@ -95,8 +105,11 @@ Node yourself.
 | --- | --- | --- |
 | `args` | `presets` | Arguments for the CLI, e.g. `search --preset abandoned-plugins --niche forms`. |
 | `json` | `true` | Append `--json` for machine-readable output. |
-| `api-base` | _(prod)_ | Override the API base (`WPGOLDMINE_API_BASE`). |
+| `api-base` | _(prod)_ | Override the API base (`WPGOLDMINE_API_BASE`). Your key is not sent there unless you also set `WPGOLDMINE_KEY_HOSTS` under `env:`. |
 | `output-file` | _(none)_ | Also write the output to this path. |
+
+`args` is split on spaces, and quotes keep words together. It is passed on as plain text, so shell features
+such as `$VARIABLES` and `$(commands)` inside it do not run.
 
 The step output `result` holds the CLI stdout. A full scheduled example is in
 [`examples/watch-niche.yml`](examples/watch-niche.yml).

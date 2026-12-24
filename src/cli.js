@@ -29,6 +29,7 @@ Global options:
   -v, --version         Show version.
 
 Set WPGOLDMINE_API_KEY (a WP Goldmine account token) to raise the limit and unlock extra fields.
+The key is sent only to https://wpgoldmine.io. To allow another host, name it in WPGOLDMINE_KEY_HOSTS.
 
 Examples:
   wpgoldmine search --preset abandoned-plugins --niche forms

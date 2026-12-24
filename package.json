@@ -1,6 +1,6 @@
 {
   "name": "wpgoldmine",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "CLI to find WordPress plugin opportunities — abandoned, low-rated, or poorly-supported plugins with large user bases you could replace. Powered by wpgoldmine.io.",
   "license": "MIT",
   "type": "module",
@@ -13,7 +13,8 @@
   ],
   "scripts": {
     "start": "node src/cli.js",
-    "smoke": "node src/smoke.js"
+    "smoke": "node src/smoke.js",
+    "test": "node src/smoke.js && node --test test/*.test.js"
   },
   "keywords": [
     "wordpress",
