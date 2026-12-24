@@ -52,7 +52,13 @@ runs:
           while IFS= read -r arg; do ARGS+=("$arg"); done <<< "$SPLIT"
         fi
         if [ "$INPUT_JSON" = "true" ]; then ARGS+=("--json"); fi
-        OUT="$(npx -y wpgoldmine ${ARGS[@]+"${ARGS[@]}"})"
+        # Run from an empty folder with its own package.json. From the checked-out code, npx would
+        # use a package or .npmrc that a pull request put there instead of ours. Only npx moves:
+        # output-file is still relative to the working folder of the step.
+        RUN_DIR="$(mktemp -d)"
+        trap 'rm -rf "$RUN_DIR" || true' EXIT
+        echo '{}' > "$RUN_DIR/package.json"
+        OUT="$(cd "$RUN_DIR" && npx --yes --package=wpgoldmine@0.2.0 -- wpgoldmine ${ARGS[@]+"${ARGS[@]}"})"
         echo "$OUT"
         if [ -n "$INPUT_OUTPUT_FILE" ]; then
           printf '%s\n' "$OUT" > "$INPUT_OUTPUT_FILE"

@@ -33,9 +33,11 @@ for (const [url, allowed, send] of [
 
 test('by default the key goes to wpgoldmine.io', async (t) => {
   const calls = [];
-  t.mock.method(globalThis, 'fetch', async (url, init) => { calls.push([url, init.headers.Authorization]); return Response.json({ data: [] }); });
+  // Assigned directly: in some Node 20 releases `fetch` is a getter, which t.mock.method refuses.
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init) => { calls.push([url, init.headers.Authorization]); return Response.json({ data: [] }); };
   process.env.WPGOLDMINE_API_KEY = KEY;
-  t.after(() => { delete process.env.WPGOLDMINE_API_KEY; });
+  t.after(() => { globalThis.fetch = realFetch; delete process.env.WPGOLDMINE_API_KEY; });
   await listPresets({ base: 'https://wpgoldmine.io' });
   assert.deepEqual(calls, [['https://wpgoldmine.io/api/v1/presets', `Bearer ${KEY}`]]);
 });

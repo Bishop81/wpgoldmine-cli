@@ -22,4 +22,8 @@ keep words together.
 **If your `args` used shell features** such as `$VARIABLES`, use a workflow expression instead, for
 example `${{ env.NICHE }}`.
 
+The Action also runs a fixed version of the CLI, from an empty folder. Before, it ran the newest version from
+the checked-out code, where a pull request could plant a package with the same name and have it run
+instead. `output-file` is still relative to the working folder of the step.
+
 This reaches `@v1` users once the `v1` tag moves to this release.
